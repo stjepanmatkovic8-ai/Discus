@@ -1,4 +1,4 @@
-const CACHE_NAME = "bacanje-diska-v5";
+const CACHE_NAME = "bacanje-diska-v6";
 const ASSETS = [
   "./",
   "./index.html",
