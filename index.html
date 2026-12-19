@@ -727,7 +727,7 @@ function generateSeasonCalendar(year, contCode, playerCountryCode = null) {
 function canQualifyForDLFinal() {
   const p = state.player;
   const rank = getPlayerWorldRank();
-  return (p.seasonBest || 0) >= 64.00 || rank <= 12 || (p.seasonPoints || 0) >= 340;
+  return (p.seasonBest || 0) >= 64.00 || rank <= 12;
 }
 
 function isNameTaken(fullName, existingRoster = null) {
@@ -1001,33 +1001,19 @@ function getWorldRankings() {
   const arr = state.world.roster
     .filter(r => !isAthleteRetiredInWorld(r.name, curYear))
     .map(r => {
-      const rt = (r.power + r.speed + r.tech + r.mental + r.const) / 5;
-      const ageDrop = r.age > 30 ? (r.age - 30) * 1.25 : 0;
-      const currentSB = Math.max(54, (r.seasonBest && r.seasonBest > 0 ? r.seasonBest : (r.pb || 60)) - ageDrop);
-      const sbPts = currentSB > 0 ? Math.max(0, (currentSB - 55.00) * 35) : 0;
-      const majorPts = (r.medalsOG || 0) * 45 + (r.medalsWC || 0) * 30;
-      const pts = Math.round(sbPts + (rt - 75) * 4 + majorPts);
-      return { name: r.name, code: r.code, sb: currentSB, pts, isPlayer: false };
+      const sb = (r.seasonBest && r.seasonBest > 0) ? Number(r.seasonBest) : 0;
+      return { name: r.name, code: r.code, sb, isPlayer: false };
     });
 
   const lastHist = (p.seasonHistory && p.seasonHistory.length)
     ? p.seasonHistory[p.seasonHistory.length - 1]
     : null;
   const pSB = (p.seasonBest && p.seasonBest > 0)
-    ? p.seasonBest
-    : (lastHist && lastHist.sb ? lastHist.sb : 0);
+    ? Number(p.seasonBest)
+    : (lastHist && lastHist.sb ? Number(lastHist.sb) : 0);
 
-  const pRt = (p.power + p.speed + p.tech + p.mental + p.const) / 5;
-  const sbPts = pSB > 0 ? Math.max(0, (pSB - 55.00) * 35) : 0;
-  const majorGoldBonus = (p.medals.OG.gold * 70) + (p.medals.WC.gold * 50) + (p.medals.CC.gold * 30);
-  const majorSilverBronzeBonus = ((p.medals.OG.silver + p.medals.WC.silver) * 20) + ((p.medals.OG.bronze + p.medals.WC.bronze) * 10);
-
-  const pPts = (pSB === 0 && p.seasonPoints === 0)
-    ? 0
-    : Math.round(sbPts + (pRt - 75) * 4 + majorGoldBonus + majorSilverBronzeBonus + p.seasonPoints * 0.2);
-
-  arr.push({ name: p.name, code: p.code, sb: pSB, pts: pPts, isPlayer: true });
-  return arr.sort((a, b) => b.pts - a.pts || b.sb - a.sb);
+  arr.push({ name: p.name, code: p.code, sb: pSB, isPlayer: true });
+  return arr.sort((a, b) => (b.sb || 0) - (a.sb || 0));
 }
 function getPlayerWorldRank() { const i = getWorldRankings().findIndex(x => x.isPlayer); return i >= 0 ? i + 1 : state.world.roster.length + 1; }
 
@@ -1038,8 +1024,11 @@ function renderNormStatusCard(seasonMark) {
     { label:"Olimpijske igre (OG)", norm:64.00 }
   ];
   return `<div class="row" style="margin-top:8px;text-align:center;">${stds.map(s => {
-    const ok = (seasonMark || 0) >= s.norm;
-    const diff = Math.max(0, s.norm - (seasonMark || 0));
+    if (!seasonMark || seasonMark <= 0) {
+      return `<div class="medal-box"><div class="muted" style="font-size:.72rem;">${s.label} (${s.norm.toFixed(2)}m)</div><strong style="color:var(--text-muted);font-size:.82rem;">— Čeka SB</strong></div>`;
+    }
+    const ok = seasonMark >= s.norm;
+    const diff = Math.max(0, s.norm - seasonMark);
     return `<div class="medal-box"><div class="muted" style="font-size:.72rem;">${s.label} (${s.norm.toFixed(2)}m)</div><strong style="color:${ok?'var(--success)':'var(--text-muted)'};font-size:.82rem;">${ok?'✅ Norma':'⏳ -'+diff.toFixed(2)+'m'}</strong></div>`;
   }).join("")}</div>`;
 }
@@ -1053,7 +1042,7 @@ function renderSeasonTab() {
   } else if (!nextEv) {
     nextHtml = `<div class="card" style="border-color:var(--success);"><div class="card-title"><span>🏁 Sezona ${state.world.year}. je završena!</span></div><button class="btn-success" style="width:100%;" onclick="endSeasonProcess()">➡️ Završi sezonu ${state.world.year}. i raspodijeli bodove</button></div>`;
   } else if (nextEv.requiresDLFinal && !canQualifyForDLFinal()) {
-    nextHtml = `<div class="card" style="border-color:var(--border);"><div class="card-title"><span>Natjecanje ${nextEv.indexNum}/${tot}</span>${getEventBadge(nextEv.type)}</div><h3 style="margin:4px 0;">${flagHtml(nextEv.iso)} ${nextEv.name}</h3><div class="muted" style="margin-bottom:6px;">📅 Datum: <strong>${nextEv.eventDate || ""} ${state.world.year}.</strong></div><div class="muted" style="margin-bottom:8px;">U finale Dijamantne lige ulaze samo najbolje (SB ≥ 64.00 m, Top 12 ili dovoljno bodova u sezoni). Nisi izborila završnicu ove godine.</div><button class="btn-secondary" style="width:100%;" onclick="skipEvent('${nextEv.id}')">Nastavi dalje (nije ostvaren plasman u finale DL)</button></div>`;
+    nextHtml = `<div class="card" style="border-color:var(--border);"><div class="card-title"><span>Natjecanje ${nextEv.indexNum}/${tot}</span>${getEventBadge(nextEv.type)}</div><h3 style="margin:4px 0;">${flagHtml(nextEv.iso)} ${nextEv.name}</h3><div class="muted" style="margin-bottom:6px;">📅 Datum: <strong>${nextEv.eventDate || ""} ${state.world.year}.</strong></div><div class="muted" style="margin-bottom:8px;">U finale Dijamantne lige ulaze samo najbolje (SB ≥ 64.00 m ili Top 12). Nisi izborila završnicu ove godine.</div><button class="btn-secondary" style="width:100%;" onclick="skipEvent('${nextEv.id}')">Nastavi dalje (nije ostvaren plasman u finale DL)</button></div>`;
   } else {
     const q = !nextEv.hasQual || bestSB >= nextEv.norm || rank <= 28;
     const restGain = p.focus === "recovery" ? 32 : 25;
@@ -1467,7 +1456,15 @@ function endSeasonProcess() {
   }
 
   p.skillPoints += pts; p.age++;
-  if (p.age > 30) { const d = p.age >= 34 ? 3 : (p.age >= 32 ? 2 : 1); p.power = Math.max(60, p.power - d); p.speed = Math.max(60, p.speed - d); p.const = Math.max(65, p.const - 1); }
+  if (p.age > 30) {
+    const d = p.age >= 34 ? 3 : (p.age >= 32 ? 2 : 1);
+    const dSlow = p.age >= 34 ? 2 : 1;
+    p.power = Math.max(60, p.power - d);
+    p.speed = Math.max(60, p.speed - d);
+    p.const = Math.max(65, p.const - d);
+    p.tech = Math.max(60, p.tech - dSlow);
+    p.mental = Math.max(60, p.mental - dSlow);
+  }
   p.seasonBest = 0; p.seasonPoints = 0; p.fatigue = 0;
   w.roster.forEach(r => {
     if (typeof r.retirementAge !== "number") r.retirementAge = 34 + Math.floor(Math.random() * 4);
@@ -1671,7 +1668,7 @@ function renderHofTab() {
     body = ct + `<div class="card"><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Z</th><th>S</th><th>B</th><th>Uk.</th></tr></thead><tbody>${list.map((m,i)=>`<tr class="${m.name===state.player.name?'highlight-me':''}"><td>${i+1}.</td><td>${flagHtml(m.code)} <span class="clickable-name" onclick="openAthleteProfile('${m.name.replace(/'/g,"\\'")}')"><strong>${m.name}</strong></span></td><td style="color:var(--gold);font-weight:800;">${m.gold}</td><td>${m.silver}</td><td>${m.bronze}</td><td><strong>${m.gold+m.silver+m.bronze}</strong></td></tr>`).join("")}</tbody></table></div></div>`;
   } else if (hofSubTab === "ranking") {
     const list = getWorldRankings();
-    body = `<div class="card"><div class="card-title"><span>🌐 World Athletics Rang-lista (${w.year}.) — ${list.length} bacačica</span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Atletičarka</th><th>SB</th><th>Bodovi</th></tr></thead><tbody>${list.map((r,i)=>`<tr class="${r.isPlayer?'highlight-me':''}"><td>#${i+1}</td><td>${flagHtml(r.code)} <span class="clickable-name" onclick="openAthleteProfile('${r.name.replace(/'/g,"\\'")}')"><strong>${r.name}</strong></span></td><td>${fmt(r.sb)}</td><td><strong>${r.pts}</strong></td></tr>`).join("")}</tbody></table></div></div>`;
+    body = `<div class="card"><div class="card-title"><span>🌐 Sezonska lista SB (${w.year}.) — ${list.length} bacačica</span></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>SB</th></tr></thead><tbody>${list.map((r,i)=>`<tr class="${r.isPlayer?'highlight-me':''}"><td>#${i+1}</td><td>${flagHtml(r.code)} <span class="clickable-name" onclick="openAthleteProfile('${r.name.replace(/'/g,"\\'")}')"><strong>${r.name}</strong></span></td><td><strong>${fmt(r.sb)}</strong></td></tr>`).join("")}</tbody></table></div></div>`;
   } else {
     body = w.hallOfFame.map(h=>`<div class="card"><div class="card-title"><span>${flagHtml(h.code)} <span class="clickable-name" onclick="openAthleteProfile('${h.name.replace(/'/g,"\\'")}')">${h.name}</span></span><span class="tag tag-gold">PB: ${h.pb.toFixed(2)} m</span></div><div class="muted">${h.years}</div><div style="font-size:.86rem;margin-top:4px;">${h.note}</div></div>`).join("");
   }
