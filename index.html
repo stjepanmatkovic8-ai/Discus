@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<link rel="manifest" href="manifest.json" />
-<link rel="apple-touch-icon" href="icon.png" />
   <title>Discus Throw Career — Žensko bacanje diska</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <style>
     :root {
       --bg: #0b1120; --bg-card: #131c31; --bg-elevated: #1b2640; --border: #283554;
@@ -1684,6 +1684,7 @@ window.addEventListener("DOMContentLoaded", () => {
     else switchTab("season");
   } else renderCreationScreen();
 });
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
