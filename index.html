@@ -780,6 +780,14 @@ function syncAreaTop10(contCode, name, code, mark, year) {
     list.push({ name, code, mark: rounded, year, note: "" });
   }
   list.sort((a, b) => b.mark - a.mark);
+  const topMark = list[0] ? list[0].mark : 0;
+  list.forEach((item, idx) => {
+    if (idx === 0 && item.mark >= topMark) {
+      item.note = item.note && item.note.includes("WR") ? item.note : "AR";
+    } else if (item.note === "AR" || item.note === "WR / AR") {
+      item.note = item.note === "WR / AR" ? "WR" : "";
+    }
+  });
   state.world.areaTop10[contCode] = list.slice(0, 10);
 }
 
@@ -1061,11 +1069,37 @@ function getEventBadge(t) {
   return m[t] || `<span class="tag tag-accent">${t}</span>`;
 }
 
+function simulateSkippedEventAI(ev) {
+  const activeRoster = state.world.roster.filter(r => !isAthleteRetiredInWorld(r.name, state.world.year));
+  const pool = ev.contFilter
+    ? activeRoster.filter(r => getCountry(r.code).cont === ev.contFilter)
+    : activeRoster;
+  const sample = pickRandomSubset(pool, Math.min(16, pool.length));
+  const wind = randomWind();
+  sample.forEach(r => {
+    const ath = {
+      name: r.name, code: r.code, isPlayer: false, pb: r.pb || 60,
+      power: r.power, speed: r.speed, tech: r.tech, mental: r.mental, const: r.const,
+      fatigue: Math.floor(Math.random() * 10), best: 0, secondBest: 0, fouls: 0, throws: []
+    };
+    for (let i = 0; i < 3; i++) {
+      const res = simulateSingleThrow(ath, "normal", wind);
+      if (typeof res === "number") {
+        ath.throws.push(res);
+        if (res > (r.pb || 0)) r.pb = res;
+        if (res > (r.seasonBest || 0)) r.seasonBest = res;
+        syncAIScoresAndRecords(ath, res, state.world.year, ev.type);
+      }
+    }
+  });
+}
+
 function skipEvent(evId) {
   if (state.player.retired) return;
   const ev = state.calendar.find(e => e.id === evId);
   if (!ev) return;
   ev.skipped = true;
+  simulateSkippedEventAI(ev);
   const gain = state.player.focus === "recovery" ? 32 : 25;
   state.player.fatigue = Math.max(0, state.player.fatigue - gain);
   saveGame(); renderSeasonTab();
@@ -1192,7 +1226,7 @@ function renderLiveCompetition() {
     const winner = sorted[0];
     const winnerLine = winner ? `<div class="muted" style="margin-bottom:8px;">🏆 Pobjednica: ${flagHtml(winner.code)} <strong>${winner.name}</strong> (${fmt(winner.best)})</div>` : "";
     const rows = sorted.map((a, i) => `<tr class="${a.isPlayer?"highlight-me":""}"><td style="padding:6px 2px;">${i+1}.</td><td style="padding:6px 3px;max-width:150px;overflow:hidden;text-overflow:ellipsis;">${flagHtml(a.code)} <span class="clickable-name" onclick="openAthleteProfile('${a.name.replace(/'/g,"\\'")}')">${a.name}</span></td><td style="padding:6px 3px;"><strong>${a.best ? a.best.toFixed(2) : "—"}</strong></td><td style="padding:6px 3px;text-align:center;"><span class="semafor-pill">${getBestSeriesLabel(a)}</span></td></tr>`).join("");
-    const crBadge = (liveComp.crBrokenByPlayer && MAJOR_EVENT_TYPES.includes(liveComp.ev.type)) ? ` <span class="tag tag-rec">CR!</span>` : "";
+    const crBadge = (liveComp.crBrokenByPlayer && MAJOR_EVENT_TYPES.includes(liveComp.ev.type) && meIdx === 0) ? ` <span class="tag tag-rec">CR!</span>` : "";
     document.getElementById("app-root").innerHTML = `<div class="comp-header"><div class="muted"><strong>${evNum}</strong> • ${flagHtml(liveComp.ev.iso)} ${liveComp.ev.name}${dateSub} • KRAJ (${liveComp.stage==="qual"?"KVAL.":"FINALE"})</div><h3 style="margin:6px 0;">Osvojeno ${meIdx+1}. mjesto (${fmt(sorted[meIdx].best)})${crBadge}</h3>${winnerLine}<button class="btn-primary" onclick="proceedAfterStage()">${liveComp.stage==="qual"&&madeFinal?"🔥 Nastavi u FINALE":"➡️ Povratak na sezonu"}</button></div><div class="card"><div class="card-title"><span>Službeni poredak</span></div><div class="table-wrap"><table style="font-size:.78rem;"><thead><tr><th style="padding:5px 2px;">#</th><th style="padding:5px 3px;">Atletičarka</th><th style="padding:5px 3px;">Najb.</th><th style="padding:5px 3px;text-align:center;">Ser.</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
     return;
   }
@@ -1390,8 +1424,10 @@ function checkAndRecordMarks(m) {
   }
   const isMajor = MAJOR_EVENT_TYPES.includes(ev.type);
   if (m > ev.cr && liveComp.stage === "final") {
+    const leaderSoFar = getStandingSort(liveComp.athletes)[0];
+    const isCurrentlyFirst = leaderSoFar && leaderSoFar.isPlayer;
     ev.cr = m;
-    if (isMajor) {
+    if (isMajor && isCurrentlyFirst) {
       liveComp.crBrokenByPlayer = true;
       tags.push("CR!");
       upsertRecord(p.recordsBroken, `CR (${ev.name}):`, `CR (${ev.name}): ${m.toFixed(2)} m (${w.year}.)`);
@@ -1413,7 +1449,7 @@ function updateEternalMedalTable(key, ath, mk) {
 
 function recordCompetitionOutcome(place, mark, missedInQual, finalStandings) {
   const p = state.player, ev = liveComp.ev, w = state.world;
-  const crBroken = Boolean(liveComp.crBrokenByPlayer && MAJOR_EVENT_TYPES.includes(ev.type));
+  const crBroken = Boolean(liveComp.crBrokenByPlayer && MAJOR_EVENT_TYPES.includes(ev.type) && place === 1);
   ev.completed = true; ev.userResult = { place, mark, missedInQual, crBroken };
   p.seasonPoints += Math.round(ev.prestige * (place===1?1.5:place===2?1.25:place===3?1.1:Math.max(0.2,(13-place)*0.08)));
   p.compHistory.unshift({ year:w.year, eventName:ev.name, eventDate:ev.eventDate||"", iso:ev.iso, type:ev.type, place:missedInQual?`${place}. (Q)`:`${place}.`, mark, medal:(!missedInQual&&place<=3)?place:0, crBroken });
