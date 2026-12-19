@@ -1430,8 +1430,21 @@ function endSeasonProcess() {
   p.seasonHistory.push({ year, age:p.age, sb:bestSB, rank });
   const top = getWorldRankings()[0];
   if (top) { w.yearlyAwards.unshift({ year, award:"World Athlete of the Year", winner:top.name, code:top.code }); if (top.isPlayer) p.awards.push(`🏆 World Athlete of the Year (${year}.)`); }
+
+  const avgAttr = (p.power + p.speed + p.tech + p.mental + p.const) / 5;
   let pts = 0;
-  if (p.age < 30) { pts = 3; if (bestSB >= 64.00) pts++; if (bestSB >= 68.00) pts++; if (rank <= 5) pts++; }
+  if (p.age < 30) {
+    pts = 3;
+    if (avgAttr < 78) pts += 2;
+    else if (avgAttr < 84) pts += 1;
+
+    if (bestSB >= 64.00) pts += 1;
+    if (bestSB >= 68.00) pts += 1;
+    if (rank <= 5) pts += 1;
+
+    if (avgAttr >= 88) pts = Math.max(3, pts - 1);
+  }
+
   p.skillPoints += pts; p.age++;
   if (p.age > 30) { const d = p.age >= 34 ? 3 : (p.age >= 32 ? 2 : 1); p.power = Math.max(60, p.power - d); p.speed = Math.max(60, p.speed - d); p.const = Math.max(65, p.const - 1); }
   p.seasonBest = 0; p.seasonPoints = 0; p.fatigue = 0;
