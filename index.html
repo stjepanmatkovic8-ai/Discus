@@ -1416,16 +1416,16 @@ function recordCompetitionOutcome(place, mark, missedInQual, finalStandings) {
 }
 
 function endSeasonProcess() {
+function endSeasonProcess() {
   if (state.player.retired) { renderSeasonTab(); return; }
   const p = state.player, w = state.world, year = w.year, bestSB = p.seasonBest || 0, rank = getPlayerWorldRank();
   p.seasonHistory.push({ year, age:p.age, sb:bestSB, rank });
   const top = getWorldRankings()[0];
   if (top) { w.yearlyAwards.unshift({ year, award:"World Athlete of the Year", winner:top.name, code:top.code }); if (top.isPlayer) p.awards.push(`🏆 World Athlete of the Year (${year}.)`); }
   let pts = 0;
-  if (p.age <= 30) { pts = 3; if (bestSB >= 64.00) pts++; if (bestSB >= 68.00) pts++; if (rank <= 5) pts++; }
-  else if (p.age <= 33) { pts = 1; if (bestSB >= 68.00 && rank <= 3) pts++; }
+  if (p.age < 30) { pts = 3; if (bestSB >= 64.00) pts++; if (bestSB >= 68.00) pts++; if (rank <= 5) pts++; }
   p.skillPoints += pts; p.age++;
-  if (p.age >= 35) { const d = p.age >= 38 ? 3 : 2; p.power = Math.max(60, p.power - d); p.speed = Math.max(60, p.speed - d); p.const = Math.max(65, p.const - 1); }
+  if (p.age > 30) { const d = p.age >= 34 ? 3 : (p.age >= 32 ? 2 : 1); p.power = Math.max(60, p.power - d); p.speed = Math.max(60, p.speed - d); p.const = Math.max(65, p.const - 1); }
   p.seasonBest = 0; p.seasonPoints = 0; p.fatigue = 0;
   w.roster.forEach(r => {
     if (typeof r.retirementAge !== "number") r.retirementAge = 34 + Math.floor(Math.random() * 4);
