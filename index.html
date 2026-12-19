@@ -437,6 +437,7 @@ function getMajorEventsForYear(year, contCode) {
   const events = [];
   const contNames = { EUR:"Europsko prvenstvo", NAM:"Panameričko prvenstvo", SAM:"Južnoameričko prvenstvo", ASI:"Azijsko prvenstvo", AFR:"Afričko prvenstvo", OCE:"Prvenstvo Oceanije" };
   const cName = contNames[contCode] || "Kontinentalno prvenstvo";
+  const areaCrMap = { EUR:71.36, NAM:70.65, SAM:65.34, ASI:70.00, AFR:64.96, OCE:69.64 };
   if (year % 4 === 0) {
     const h = getHostCity("OG", year, "WORLD");
     events.push({ id:`og_${year}`, name:`Olimpijske igre — ${h.city} ${year}`, iso:h.iso, type:"OG", cr:72.30, norm:64.50, prestige:100, hasQual:true, contFilter:null });
@@ -446,7 +447,7 @@ function getMajorEventsForYear(year, contCode) {
   }
   if (year % 2 === 0) {
     const h = getHostCity(contCode === "EUR" ? "EUR_OUT" : contCode, year, contCode);
-    events.push({ id:`cc_${year}`, name:`${cName} — ${h.city} ${year}`, iso:h.iso, type:"CC", cr:68.00, norm:61.50, prestige:82, hasQual:true, contFilter:contCode });
+    events.push({ id:`cc_${year}`, name:`${cName} — ${h.city} ${year}`, iso:h.iso, type:"CC", cr:areaCrMap[contCode] || 68.00, norm:61.50, prestige:82, hasQual:true, contFilter:contCode });
   }
   return events;
 }
@@ -832,7 +833,7 @@ function initNewWorldIfNeeded() {
     nationalRecords["CRO"] = { mark:71.41, holder:"Sandra Elkasević", year:2017 };
     nationalRecords["CUB"] = { mark:73.09, holder:"Yaimé Pérez", year:2024 };
     nationalRecords["CHN"] = { mark:71.68, holder:"Xiao Yanling", year:1992 };
-    const continentalRecords = { EUR:76.80, NAM:73.52, SAM:65.34, ASI:71.68, AFR:65.36, OCE:69.64 };
+    const continentalRecords = { EUR:76.80, NAM:73.52, SAM:65.34, ASI:71.68, AFR:64.96, OCE:69.64 };
     const roster = JSON.parse(JSON.stringify(INITIAL_ACTIVE_ROSTER));
     const conts = ["EUR","EUR","EUR","ASI","ASI","AFR","NAM","SAM","OCE"];
     let i = 0; while (roster.length < TARGET_ROSTER_SIZE) { roster.push(generateNewTalent(2027, conts[i % conts.length], roster)); i++; }
@@ -854,7 +855,7 @@ function initNewWorldIfNeeded() {
       yearlyAwards:[]
     };
   }
-  if (!state.world.continentalRecords) state.world.continentalRecords = { EUR:76.80, NAM:73.52, SAM:65.34, ASI:71.68, AFR:65.36, OCE:69.64 };
+  if (!state.world.continentalRecords) state.world.continentalRecords = { EUR:76.80, NAM:73.52, SAM:65.34, ASI:71.68, AFR:64.96, OCE:69.64 };
   if (!state.world.areaTop10) state.world.areaTop10 = JSON.parse(JSON.stringify(AREA_TOP10));
   return state.world;
 }
@@ -1378,7 +1379,15 @@ function checkAndRecordMarks(m) {
     syncAreaTop10(contCode, p.name, p.code, m, w.year);
   }
   const isMajor = MAJOR_EVENT_TYPES.includes(ev.type);
-  if (m > ev.cr) { ev.cr = m; if (isMajor) { liveComp.crBrokenByPlayer = true; tags.push("CR!"); upsertRecord(p.recordsBroken, `CR (${ev.name}):`, `CR (${ev.name}): ${m.toFixed(2)} m (${w.year}.)`); recordPlayerAchievement(`cr_${ev.type}`, "Rekord prvenstva (CR)", `CR (${ev.name})`, m, w.year, ev.name, ev.iso); } }
+  if (m > ev.cr && liveComp.stage === "final") {
+    ev.cr = m;
+    if (isMajor) {
+      liveComp.crBrokenByPlayer = true;
+      tags.push("CR!");
+      upsertRecord(p.recordsBroken, `CR (${ev.name}):`, `CR (${ev.name}): ${m.toFixed(2)} m (${w.year}.)`);
+      recordPlayerAchievement(`cr_${ev.type}`, "Rekord prvenstva (CR)", `CR (${ev.name})`, m, w.year, ev.name, ev.iso);
+    }
+  }
   if (ev.type === "OG" && m > w.or.mark) { w.or = { mark:m, holder:p.name, code:p.code, year:w.year }; tags.push("OR!"); upsertRecord(p.recordsBroken, "Olimpijski rekord:", `Olimpijski rekord: ${m.toFixed(2)} m (${w.year}.)`); recordPlayerAchievement("or_og", "Olimpijski rekord (OR)", "Olimpijski rekord", m, w.year, ev.name, ev.iso); }
   if (m > w.wr.mark) { w.wr = { mark:m, holder:p.name, code:p.code, year:w.year }; tags.push("WR!"); upsertRecord(p.recordsBroken, "Svjetski rekord:", `Svjetski rekord: ${m.toFixed(2)} m (${w.year}.)`); recordPlayerAchievement("wr_world", "Svjetski rekord (WR)", "Svjetski rekord", m, w.year, ev.name, ev.iso); }
   if (m >= 68.00) syncAllTimeMarks(p.name, p.code, m, w.year);
@@ -1415,7 +1424,6 @@ function recordCompetitionOutcome(place, mark, missedInQual, finalStandings) {
   p.fatigue = Math.max(0, p.fatigue - (p.focus === "recovery" ? 14 : 8));
 }
 
-function endSeasonProcess() {
 function endSeasonProcess() {
   if (state.player.retired) { renderSeasonTab(); return; }
   const p = state.player, w = state.world, year = w.year, bestSB = p.seasonBest || 0, rank = getPlayerWorldRank();
