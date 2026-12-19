@@ -501,7 +501,7 @@ function generateDomesticOpponent(year, countryCode, existingNames = []) {
   if (existingNames.some(n => n.toLowerCase() === fullName.toLowerCase())) fullName = `${fullName} (${tries + 1})`;
   const base = 70 + Math.floor(Math.random() * 10);
   const pb = +(53.50 + Math.random() * 8.50).toFixed(2);
-  return { name:fullName, code:c.code, isPlayer:false, pb, power:base+Math.floor(Math.random()*4), speed:base+Math.floor(Math.random()*4), tech:base+Math.floor(Math.random()*4), mental:base+Math.floor(Math.random()*4), const:base+Math.floor(Math.random()*4), fatigue:Math.floor(Math.random()*14), best:0, secondBest:0, fouls:0, throws:[], eliminated:false, qualQ:false, retirementAge:34+Math.floor(Math.random()*4) };
+  return { name:fullName, code:c.code, isPlayer:false, pb, seasonBest:0, power:base+Math.floor(Math.random()*4), speed:base+Math.floor(Math.random()*4), tech:base+Math.floor(Math.random()*4), mental:base+Math.floor(Math.random()*4), const:base+Math.floor(Math.random()*4), fatigue:Math.floor(Math.random()*14), best:0, secondBest:0, fouls:0, throws:[], eliminated:false, qualQ:false, retirementAge:34+Math.floor(Math.random()*4) };
 }
 
 const INITIAL_ALL_TIME_MARKS = [
@@ -565,36 +565,36 @@ const INITIAL_MEDAL_TABLES = {
 };
 
 const INITIAL_ACTIVE_ROSTER = [
-  { name:"Valarie Allman",code:"USA",age:31,pb:73.52,power:96,speed:94,tech:93,mental:93,const:92,peakAge:31,medalsOG:2,medalsWC:2,retirementAge:36 },
-  { name:"Sandra Elkasević",code:"CRO",age:36,pb:71.41,power:92,speed:88,tech:94,mental:95,const:91,peakAge:28,medalsOG:3,medalsWC:5,retirementAge:37 },
-  { name:"Yaimé Pérez",code:"CUB",age:35,pb:73.09,power:94,speed:91,tech:91,mental:90,const:88,peakAge:30,medalsOG:1,medalsWC:1,retirementAge:37 },
-  { name:"Feng Bin",code:"CHN",age:32,pb:69.12,power:90,speed:88,tech:92,mental:92,const:91,peakAge:29,medalsOG:1,medalsWC:2,retirementAge:36 },
-  { name:"Jorinde van Klinken",code:"NED",age:26,pb:70.22,power:90,speed:90,tech:89,mental:87,const:88,peakAge:29,medalsOG:0,medalsWC:0,retirementAge:36 },
-  { name:"Laulauga Tausaga",code:"USA",age:28,pb:69.49,power:91,speed:87,tech:86,mental:88,const:84,peakAge:29,medalsOG:0,medalsWC:1,retirementAge:36 },
-  { name:"Marike Steinacker",code:"GER",age:34,pb:67.31,power:86,speed:85,tech:87,mental:86,const:87,peakAge:30,medalsOG:0,medalsWC:0,retirementAge:35 },
-  { name:"Claudine Vita",code:"GER",age:30,pb:66.64,power:85,speed:85,tech:86,mental:84,const:85,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
-  { name:"Kristin Pudenz",code:"GER",age:33,pb:67.10,power:86,speed:84,tech:87,mental:86,const:85,peakAge:29,medalsOG:1,medalsWC:0,retirementAge:35 },
-  { name:"Liliana Cá",code:"POR",age:39,pb:66.60,power:84,speed:81,tech:86,mental:85,const:84,peakAge:33,medalsOG:0,medalsWC:0,retirementAge:39 },
-  { name:"Izabela da Silva",code:"BRA",age:31,pb:65.25,power:85,speed:84,tech:84,mental:83,const:83,peakAge:29,medalsOG:0,medalsWC:0,retirementAge:35 },
-  { name:"Marija Tolj",code:"CRO",age:26,pb:64.71,power:85,speed:84,tech:83,mental:82,const:83,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:36 },
-  { name:"Daisy Osakue",code:"ITA",age:30,pb:64.57,power:84,speed:84,tech:83,mental:82,const:82,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
-  { name:"Veronica Fraley",code:"USA",age:26,pb:67.17,power:87,speed:86,tech:84,mental:83,const:82,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:36 },
-  { name:"Vanessa Kamga",code:"SWE",age:27,pb:65.14,power:84,speed:83,tech:84,mental:83,const:83,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
-  { name:"Chioma Onyekwere",code:"NGR",age:32,pb:64.96,power:84,speed:82,tech:83,mental:84,const:83,peakAge:29,medalsOG:0,medalsWC:0,retirementAge:35 },
-  { name:"Shanice Craft",code:"GER",age:33,pb:66.73,power:85,speed:83,tech:86,mental:84,const:85,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
-  { name:"Mélina Robert-Michon",code:"FRA",age:47,pb:66.73,power:80,speed:77,tech:88,mental:89,const:85,peakAge:35,medalsOG:1,medalsWC:2,retirementAge:37 },
-  { name:"Silinda Morales",code:"CUB",age:26,pb:65.06,power:85,speed:84,tech:83,mental:82,const:82,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
-  { name:"Taryn Gollshewsky",code:"AUS",age:33,pb:63.90,power:83,speed:81,tech:83,mental:82,const:82,peakAge:30,medalsOG:0,medalsWC:0,retirementAge:35 },
-  { name:"Samantha Hall",code:"JAM",age:33,pb:63.26,power:82,speed:81,tech:82,mental:81,const:81,peakAge:29,medalsOG:0,medalsWC:0,retirementAge:34 },
-  { name:"Jiang Zhichao",code:"CHN",age:21,pb:64.49,power:85,speed:84,tech:82,mental:81,const:81,peakAge:27,medalsOG:0,medalsWC:0,retirementAge:36 },
-  { name:"Alida van Daalen",code:"NED",age:24,pb:66.31,power:86,speed:85,tech:84,mental:82,const:82,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:36 },
-  { name:"Irina Rodrigues",code:"POR",age:35,pb:66.60,power:84,speed:81,tech:84,mental:83,const:82,peakAge:30,medalsOG:0,medalsWC:0,retirementAge:36 },
-  { name:"Shadae Lawrence",code:"JAM",age:30,pb:67.05,power:85,speed:84,tech:83,mental:82,const:81,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
-  { name:"Obiageri Amaechi",code:"NGR",age:27,pb:63.17,power:82,speed:82,tech:81,mental:80,const:80,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:34 },
-  { name:"Daria Zabawska",code:"POL",age:31,pb:62.36,power:81,speed:80,tech:82,mental:80,const:81,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:34 },
-  { name:"Özlem Becerek",code:"TUR",age:24,pb:62.08,power:81,speed:81,tech:81,mental:80,const:80,peakAge:27,medalsOG:0,medalsWC:0,retirementAge:35 },
-  { name:"Amanda Ngandu-Ntumba",code:"FRA",age:26,pb:63.59,power:83,speed:82,tech:82,mental:81,const:81,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
-  { name:"Julia Harting",code:"GER",age:36,pb:68.49,power:82,speed:79,tech:83,mental:82,const:80,peakAge:27,medalsOG:0,medalsWC:0,retirementAge:36 }
+  { name:"Valarie Allman",code:"USA",age:31,pb:73.52,seasonBest:0,power:96,speed:94,tech:93,mental:93,const:92,peakAge:31,medalsOG:2,medalsWC:2,retirementAge:36 },
+  { name:"Sandra Elkasević",code:"CRO",age:36,pb:71.41,seasonBest:0,power:92,speed:88,tech:94,mental:95,const:91,peakAge:28,medalsOG:3,medalsWC:5,retirementAge:37 },
+  { name:"Yaimé Pérez",code:"CUB",age:35,pb:73.09,seasonBest:0,power:94,speed:91,tech:91,mental:90,const:88,peakAge:30,medalsOG:1,medalsWC:1,retirementAge:37 },
+  { name:"Feng Bin",code:"CHN",age:32,pb:69.12,seasonBest:0,power:90,speed:88,tech:92,mental:92,const:91,peakAge:29,medalsOG:1,medalsWC:2,retirementAge:36 },
+  { name:"Jorinde van Klinken",code:"NED",age:26,pb:70.22,seasonBest:0,power:90,speed:90,tech:89,mental:87,const:88,peakAge:29,medalsOG:0,medalsWC:0,retirementAge:36 },
+  { name:"Laulauga Tausaga",code:"USA",age:28,pb:69.49,seasonBest:0,power:91,speed:87,tech:86,mental:88,const:84,peakAge:29,medalsOG:0,medalsWC:1,retirementAge:36 },
+  { name:"Marike Steinacker",code:"GER",age:34,pb:67.31,seasonBest:0,power:86,speed:85,tech:87,mental:86,const:87,peakAge:30,medalsOG:0,medalsWC:0,retirementAge:35 },
+  { name:"Claudine Vita",code:"GER",age:30,pb:66.64,seasonBest:0,power:85,speed:85,tech:86,mental:84,const:85,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
+  { name:"Kristin Pudenz",code:"GER",age:33,pb:67.10,seasonBest:0,power:86,speed:84,tech:87,mental:86,const:85,peakAge:29,medalsOG:1,medalsWC:0,retirementAge:35 },
+  { name:"Liliana Cá",code:"POR",age:39,pb:66.60,seasonBest:0,power:84,speed:81,tech:86,mental:85,const:84,peakAge:33,medalsOG:0,medalsWC:0,retirementAge:39 },
+  { name:"Izabela da Silva",code:"BRA",age:31,pb:65.25,seasonBest:0,power:85,speed:84,tech:84,mental:83,const:83,peakAge:29,medalsOG:0,medalsWC:0,retirementAge:35 },
+  { name:"Marija Tolj",code:"CRO",age:26,pb:64.71,seasonBest:0,power:85,speed:84,tech:83,mental:82,const:83,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:36 },
+  { name:"Daisy Osakue",code:"ITA",age:30,pb:64.57,seasonBest:0,power:84,speed:84,tech:83,mental:82,const:82,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
+  { name:"Veronica Fraley",code:"USA",age:26,pb:67.17,seasonBest:0,power:87,speed:86,tech:84,mental:83,const:82,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:36 },
+  { name:"Vanessa Kamga",code:"SWE",age:27,pb:65.14,seasonBest:0,power:84,speed:83,tech:84,mental:83,const:83,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
+  { name:"Chioma Onyekwere",code:"NGR",age:32,pb:64.96,seasonBest:0,power:84,speed:82,tech:83,mental:84,const:83,peakAge:29,medalsOG:0,medalsWC:0,retirementAge:35 },
+  { name:"Shanice Craft",code:"GER",age:33,pb:66.73,seasonBest:0,power:85,speed:83,tech:86,mental:84,const:85,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
+  { name:"Mélina Robert-Michon",code:"FRA",age:47,pb:66.73,seasonBest:0,power:80,speed:77,tech:88,mental:89,const:85,peakAge:35,medalsOG:1,medalsWC:2,retirementAge:37 },
+  { name:"Silinda Morales",code:"CUB",age:26,pb:65.06,seasonBest:0,power:85,speed:84,tech:83,mental:82,const:82,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
+  { name:"Taryn Gollshewsky",code:"AUS",age:33,pb:63.90,seasonBest:0,power:83,speed:81,tech:83,mental:82,const:82,peakAge:30,medalsOG:0,medalsWC:0,retirementAge:35 },
+  { name:"Samantha Hall",code:"JAM",age:33,pb:63.26,seasonBest:0,power:82,speed:81,tech:82,mental:81,const:81,peakAge:29,medalsOG:0,medalsWC:0,retirementAge:34 },
+  { name:"Jiang Zhichao",code:"CHN",age:21,pb:64.49,seasonBest:0,power:85,speed:84,tech:82,mental:81,const:81,peakAge:27,medalsOG:0,medalsWC:0,retirementAge:36 },
+  { name:"Alida van Daalen",code:"NED",age:24,pb:66.31,seasonBest:0,power:86,speed:85,tech:84,mental:82,const:82,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:36 },
+  { name:"Irina Rodrigues",code:"POR",age:35,pb:66.60,seasonBest:0,power:84,speed:81,tech:84,mental:83,const:82,peakAge:30,medalsOG:0,medalsWC:0,retirementAge:36 },
+  { name:"Shadae Lawrence",code:"JAM",age:30,pb:67.05,seasonBest:0,power:85,speed:84,tech:83,mental:82,const:81,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
+  { name:"Obiageri Amaechi",code:"NGR",age:27,pb:63.17,seasonBest:0,power:82,speed:82,tech:81,mental:80,const:80,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:34 },
+  { name:"Daria Zabawska",code:"POL",age:31,pb:62.36,seasonBest:0,power:81,speed:80,tech:82,mental:80,const:81,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:34 },
+  { name:"Özlem Becerek",code:"TUR",age:24,pb:62.08,seasonBest:0,power:81,speed:81,tech:81,mental:80,const:80,peakAge:27,medalsOG:0,medalsWC:0,retirementAge:35 },
+  { name:"Amanda Ngandu-Ntumba",code:"FRA",age:26,pb:63.59,seasonBest:0,power:83,speed:82,tech:82,mental:81,const:81,peakAge:28,medalsOG:0,medalsWC:0,retirementAge:35 },
+  { name:"Julia Harting",code:"GER",age:36,pb:68.49,seasonBest:0,power:82,speed:79,tech:83,mental:82,const:80,peakAge:27,medalsOG:0,medalsWC:0,retirementAge:36 }
 ];
 
 const CAREER_FOCUSES = [
@@ -753,7 +753,7 @@ function generateNewTalent(year, forcedCont = null, existingRoster = null) {
   const isW = Math.random() < 0.08;
   const base = isW ? 80 + Math.floor(Math.random() * 6) : 70 + Math.floor(Math.random() * 9);
   const pb = isW ? +(63.00 + Math.random() * 4.50).toFixed(2) : +(55.50 + Math.random() * 6.50).toFixed(2);
-  return { name:fullName, code:c.code, age:18+Math.floor(Math.random()*8), pb, power:base+Math.floor(Math.random()*4), speed:base+Math.floor(Math.random()*4), tech:base+Math.floor(Math.random()*4), mental:base+Math.floor(Math.random()*3), const:base+Math.floor(Math.random()*3), peakAge:26+Math.floor(Math.random()*5), medalsOG:0, medalsWC:0, retirementAge:34+Math.floor(Math.random()*4) };
+  return { name:fullName, code:c.code, age:18+Math.floor(Math.random()*8), pb, seasonBest:0, power:base+Math.floor(Math.random()*4), speed:base+Math.floor(Math.random()*4), tech:base+Math.floor(Math.random()*4), mental:base+Math.floor(Math.random()*3), const:base+Math.floor(Math.random()*3), peakAge:26+Math.floor(Math.random()*5), medalsOG:0, medalsWC:0, retirementAge:34+Math.floor(Math.random()*4) };
 }
 
 function syncAllTimeMarks(name, code, mark, year) {
@@ -996,20 +996,38 @@ function openAthleteProfile(name) {
 
 function getWorldRankings() {
   const p = state.player;
-  const arr = state.world.roster.filter(r => !isAthleteRetiredInWorld(r.name, state.world.year)).map(r => {
-    const rt = (r.power+r.speed+r.tech+r.mental+r.const)/5;
-    const markPts = Math.max(0, (r.pb - 58.00) * 32);
-    const majorPts = (r.medalsOG || 0) * 85 + (r.medalsWC || 0) * 60;
-    return { name:r.name, code:r.code, pb:r.pb, pts:Math.round(800 + (rt - 80) * 5 + markPts + majorPts), isPlayer:false };
-  });
-  const pPB = p.pb || 0, pSB = p.seasonBest || 0, activeMark = pSB > 0 ? pSB : pPB;
-  const pRt = (p.power+p.speed+p.tech+p.mental+p.const)/5;
-  const markPts = activeMark > 0 ? Math.max(0, (activeMark - 58.00) * 32) : -150;
-  const majorGoldBonus = (p.medals.OG.gold * 120) + (p.medals.WC.gold * 95) + (p.medals.CC.gold * 65);
-  const majorSilverBronzeBonus = ((p.medals.OG.silver + p.medals.WC.silver) * 45) + ((p.medals.OG.bronze + p.medals.WC.bronze) * 25);
-  const pPts = (pPB === 0 && p.seasonPoints === 0) ? 0 : Math.round(780 + (pRt - 78) * 5 + markPts + majorGoldBonus + majorSilverBronzeBonus + p.seasonPoints * 0.22);
-  arr.push({ name:p.name, code:p.code, pb:pPB, pts:pPts, isPlayer:true });
-  return arr.sort((a,b) => b.pts - a.pts || b.pb - a.pb);
+  const curYear = state.world.year;
+
+  const arr = state.world.roster
+    .filter(r => !isAthleteRetiredInWorld(r.name, curYear))
+    .map(r => {
+      const rt = (r.power + r.speed + r.tech + r.mental + r.const) / 5;
+      const ageDrop = r.age > 30 ? (r.age - 30) * 1.25 : 0;
+      const currentSB = Math.max(54, (r.seasonBest && r.seasonBest > 0 ? r.seasonBest : (r.pb || 60)) - ageDrop);
+      const sbPts = currentSB > 0 ? Math.max(0, (currentSB - 55.00) * 35) : 0;
+      const majorPts = (r.medalsOG || 0) * 45 + (r.medalsWC || 0) * 30;
+      const pts = Math.round(sbPts + (rt - 75) * 4 + majorPts);
+      return { name: r.name, code: r.code, sb: currentSB, pts, isPlayer: false };
+    });
+
+  const lastHist = (p.seasonHistory && p.seasonHistory.length)
+    ? p.seasonHistory[p.seasonHistory.length - 1]
+    : null;
+  const pSB = (p.seasonBest && p.seasonBest > 0)
+    ? p.seasonBest
+    : (lastHist && lastHist.sb ? lastHist.sb : 0);
+
+  const pRt = (p.power + p.speed + p.tech + p.mental + p.const) / 5;
+  const sbPts = pSB > 0 ? Math.max(0, (pSB - 55.00) * 35) : 0;
+  const majorGoldBonus = (p.medals.OG.gold * 70) + (p.medals.WC.gold * 50) + (p.medals.CC.gold * 30);
+  const majorSilverBronzeBonus = ((p.medals.OG.silver + p.medals.WC.silver) * 20) + ((p.medals.OG.bronze + p.medals.WC.bronze) * 10);
+
+  const pPts = (pSB === 0 && p.seasonPoints === 0)
+    ? 0
+    : Math.round(sbPts + (pRt - 75) * 4 + majorGoldBonus + majorSilverBronzeBonus + p.seasonPoints * 0.2);
+
+  arr.push({ name: p.name, code: p.code, sb: pSB, pts: pPts, isPlayer: true });
+  return arr.sort((a, b) => b.pts - a.pts || b.sb - a.sb);
 }
 function getPlayerWorldRank() { const i = getWorldRankings().findIndex(x => x.isPlayer); return i >= 0 ? i + 1 : state.world.roster.length + 1; }
 
@@ -1275,7 +1293,10 @@ function simulateAIRound(roundNum) {
     } else {
       updateBestMarks(a);
       const r = state.world.roster.find(x => x.name === a.name);
-      if (r && res > r.pb) r.pb = res;
+      if (r) {
+        if (res > (r.pb || 0)) r.pb = res;
+        if (res > (r.seasonBest || 0)) r.seasonBest = res;
+      }
       if (res > (a.pb || 0)) a.pb = res;
       if (liveComp.stage === "qual" && res >= liveComp.ev.norm) a.qualQ = true;
       syncAIScoresAndRecords(a, res, state.world.year, liveComp.ev.type);
@@ -1451,6 +1472,7 @@ function endSeasonProcess() {
   w.roster.forEach(r => {
     if (typeof r.retirementAge !== "number") r.retirementAge = 34 + Math.floor(Math.random() * 4);
     r.age++;
+    r.seasonBest = 0;
     if (r.age<=r.peakAge && Math.random()<0.65) { r.power=Math.min(95,r.power+1); r.speed=Math.min(94,r.speed+(Math.random()<0.6?1:0)); r.tech=Math.min(94,r.tech+(Math.random()<0.6?1:0)); }
     else if (r.age>=36) { const d=r.age>=39?3:2; r.power-=d; r.speed-=d; }
   });
@@ -1649,7 +1671,7 @@ function renderHofTab() {
     body = ct + `<div class="card"><div class="table-wrap"><table><thead><tr><th>#</th><th>Atletičarka</th><th>Z</th><th>S</th><th>B</th><th>Uk.</th></tr></thead><tbody>${list.map((m,i)=>`<tr class="${m.name===state.player.name?'highlight-me':''}"><td>${i+1}.</td><td>${flagHtml(m.code)} <span class="clickable-name" onclick="openAthleteProfile('${m.name.replace(/'/g,"\\'")}')"><strong>${m.name}</strong></span></td><td style="color:var(--gold);font-weight:800;">${m.gold}</td><td>${m.silver}</td><td>${m.bronze}</td><td><strong>${m.gold+m.silver+m.bronze}</strong></td></tr>`).join("")}</tbody></table></div></div>`;
   } else if (hofSubTab === "ranking") {
     const list = getWorldRankings();
-    body = `<div class="card"><div class="card-title"><span>🌐 World Athletics Rang-lista (${w.year}.) — ${list.length} bacačica</span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Atletičarka</th><th>PB</th><th>Bodovi</th></tr></thead><tbody>${list.map((r,i)=>`<tr class="${r.isPlayer?'highlight-me':''}"><td>#${i+1}</td><td>${flagHtml(r.code)} <span class="clickable-name" onclick="openAthleteProfile('${r.name.replace(/'/g,"\\'")}')"><strong>${r.name}</strong></span></td><td>${fmt(r.pb)}</td><td><strong>${r.pts}</strong></td></tr>`).join("")}</tbody></table></div></div>`;
+    body = `<div class="card"><div class="card-title"><span>🌐 World Athletics Rang-lista (${w.year}.) — ${list.length} bacačica</span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Atletičarka</th><th>SB</th><th>Bodovi</th></tr></thead><tbody>${list.map((r,i)=>`<tr class="${r.isPlayer?'highlight-me':''}"><td>#${i+1}</td><td>${flagHtml(r.code)} <span class="clickable-name" onclick="openAthleteProfile('${r.name.replace(/'/g,"\\'")}')"><strong>${r.name}</strong></span></td><td>${fmt(r.sb)}</td><td><strong>${r.pts}</strong></td></tr>`).join("")}</tbody></table></div></div>`;
   } else {
     body = w.hallOfFame.map(h=>`<div class="card"><div class="card-title"><span>${flagHtml(h.code)} <span class="clickable-name" onclick="openAthleteProfile('${h.name.replace(/'/g,"\\'")}')">${h.name}</span></span><span class="tag tag-gold">PB: ${h.pb.toFixed(2)} m</span></div><div class="muted">${h.years}</div><div style="font-size:.86rem;margin-top:4px;">${h.note}</div></div>`).join("");
   }
